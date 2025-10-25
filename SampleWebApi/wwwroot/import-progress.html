@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Asset Import Progress</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .progress-container {
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .log-container {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .stage {
+            font-weight: bold;
+        }
+        .timestamp {
+            color: #666;
+            font-size: 0.8em;
+        }
+        .file-upload {
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <h1>Asset Import Progress</h1>
+    
+    <div class="file-upload">
+        <h2>Upload CSV File</h2>
+        <input type="file" id="csvFile" accept=".csv" />
+        <button id="uploadButton">Upload and Import</button>
+    </div>
+    
+    <div class="progress-container">
+        <h2>Import Progress</h2>
+        <div>Current Stage: <span id="currentStage">Not Started</span></div>
+        <div>Progress: <span id="progressPercentage">0</span>%</div>
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div>Status: <span id="statusMessage">Waiting for import to start</span></div>
+    </div>
+    
+    <div class="log-container" id="logContainer">
+        <div class="log-entry">Waiting for import process to start...</div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl('/hubs/importProgress', {
+                    // Specify transport fallback order
+                    transport: signalR.HttpTransportType.WebSockets | 
+                              signalR.HttpTransportType.ServerSentEvents | 
+                              signalR.HttpTransportType.LongPolling,
+                    skipNegotiation: false
+                })
+                .withAutomaticReconnect([0, 2000, 5000, 10000, 30000]) // Retry with increasing delays
+                .configureLogging(signalR.LogLevel.Debug) // Add logging for troubleshooting
+                .build();
+                
+            const currentStage = document.getElementById('currentStage');
+            const progressPercentage = document.getElementById('progressPercentage');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const statusMessage = document.getElementById('statusMessage');
+            const logContainer = document.getElementById('logContainer');
+            const uploadButton = document.getElementById('uploadButton');
+            const csvFileInput = document.getElementById('csvFile');
+            
+            // Handle progress updates from the server
+            connection.on('ReceiveProgressUpdate', function(update) {
+                // Update the UI with progress information
+                currentStage.textContent = update.stage;
+                progressPercentage.textContent = update.percentComplete;
+                progressBarFill.style.width = update.percentComplete + '%';
+                statusMessage.textContent = update.message;
+                
+                // Add to log
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                
+                const formattedTime = new Date(update.timestamp).toLocaleTimeString();
+                
+                logEntry.innerHTML = `
+                    <span class="stage">[${update.stage}]</span> 
+                    <span class="message">${update.message}</span>
+                    <span class="timestamp">(${formattedTime})</span>
+                `;
+                
+                logContainer.appendChild(logEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+                
+                // Enable/disable upload button based on import status
+                if (update.stage === 'Importing' || update.stage === 'Validating') {
+                    uploadButton.disabled = true;
+                } else {
+                    uploadButton.disabled = false;
+                }
+            });
+            
+            // Start the connection with retry logic
+            function startConnection() {
+                // Log the current URL to help with debugging
+                console.log('Current page URL:', window.location.href);
+                console.log('Attempting to connect to SignalR hub at:', new URL('/hubs/importProgress', window.location.href).href);
+                
+                // Display connection attempt in the log
+                addLogEntry('Attempting to connect to SignalR hub...', false);
+                
+                connection.start()
+                    .then(function() {
+                        console.log('SignalR Connected');
+                        addLogEntry('Connected to server');
+                    })
+                    .catch(function(err) {
+                        console.error('SignalR Connection Error:', err);
+                        addLogEntry('Error connecting to server: ' + err.toString(), true);
+                        
+                        // Add more detailed error information
+                        if (window.location.protocol === 'file:') {
+                            addLogEntry('ERROR: You are opening this file directly from your file system. Please access it through the web server using http://localhost:5000 or https://localhost:5001', true);
+                        }
+                        
+                        // Try to reconnect after 5 seconds
+                        addLogEntry('Will attempt to reconnect in 5 seconds...', false);
+                        setTimeout(startConnection, 5000);
+                    });
+            }
+            
+            // Handle connection closed event
+            connection.onclose(function() {
+                addLogEntry('Connection closed. Attempting to reconnect...', true);
+                setTimeout(startConnection, 5000);
+            });
+            
+            // Start the initial connection
+            startConnection();
+                
+            // Handle file upload
+            uploadButton.addEventListener('click', function() {
+                const fileInput = csvFileInput;
+                if (!fileInput.files || fileInput.files.length === 0) {
+                    alert('Please select a CSV file to upload');
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                if (!file.name.endsWith('.csv')) {
+                    alert('Please select a CSV file');
+                    return;
+                }
+                
+                // Create form data and append file
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                // Disable button during upload
+                uploadButton.disabled = true;
+                
+                // Send the file to the server
+                fetch('/api/asset/import-file', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            throw new Error(text);
+                        });
+                    }
+                    return response.text();
+                })
+                .then(result => {
+                    addLogEntry('Server response: ' + result);
+                })
+                .catch(error => {
+                    addLogEntry('Error: ' + error.message, true);
+                    uploadButton.disabled = false;
+                });
+            });
+            
+            function addLogEntry(message, isError = false) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                if (isError) {
+                    logEntry.style.color = 'red';
+                }
+                logEntry.textContent = message;
+                logContainer.appendChild(logEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>

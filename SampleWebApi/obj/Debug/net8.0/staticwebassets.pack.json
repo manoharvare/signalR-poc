@@ -1,0 +1,29 @@
+{
+  "Files": [
+    {
+      "Id": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/import-progress.html",
+      "PackagePath": "staticwebassets/import-progress.html"
+    },
+    {
+      "Id": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/index.html",
+      "PackagePath": "staticwebassets/index.html"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.SampleWebApi.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.build.SampleWebApi.props",
+      "PackagePath": "build\\SampleWebApi.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildMultiTargeting.SampleWebApi.props",
+      "PackagePath": "buildMultiTargeting\\SampleWebApi.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildTransitive.SampleWebApi.props",
+      "PackagePath": "buildTransitive\\SampleWebApi.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "Hash": "VRC91wWaxJtdT1Iy3tr+ALg6yObWiJjnrTGZjOqss7U=",
+  "Source": "SampleWebApi",
+  "BasePath": "_content/SampleWebApi",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "SampleWebApi/wwwroot",
+      "Source": "SampleWebApi",
+      "ContentRoot": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/",
+      "BasePath": "_content/SampleWebApi",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/import-progress.html",
+      "SourceId": "SampleWebApi",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/",
+      "BasePath": "_content/SampleWebApi",
+      "RelativePath": "import-progress.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/import-progress.html"
+    },
+    {
+      "Identity": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/index.html",
+      "SourceId": "SampleWebApi",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/manoharvare/dotnetproj/SampleWebApi/wwwroot/",
+      "BasePath": "_content/SampleWebApi",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/index.html"
+    }
+  ]
+}
